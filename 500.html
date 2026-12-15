@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+{% block title %}CineAI — 500{% endblock %}
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem;position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 40% at 50% 50%,rgba(229,9,20,.07),transparent 65%)"></div>
+  <div style="position:relative;z-index:1" class="fu">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(7rem,18vw,13rem);line-height:1;color:rgba(229,9,20,.12);letter-spacing:.05em;margin-bottom:-.5rem">500</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:#fff;margin-bottom:.6rem">Production Error</div>
+    <div style="font-size:.88rem;color:#3a3a3a;max-width:340px;margin:0 auto 2rem;line-height:1.7">Something went wrong on our end. The director has been notified. Please try again.</div>
+    <a href="{{ url_for('index') }}" class="btn">Back to Home</a>
+  </div>
+</div>
+{% endblock %}

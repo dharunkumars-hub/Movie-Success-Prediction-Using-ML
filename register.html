@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block title %}CineAI — Create Account{% endblock %}
+{% block head %}
+<style>
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem;position:relative;overflow:hidden}
+.auth-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 45% at 50% 45%,rgba(229,9,20,.08),transparent 65%),#080808}
+.auth-wrap::after{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(-45deg,transparent,transparent 39px,rgba(255,255,255,.008) 39px,rgba(255,255,255,.008) 40px)}
+.auth-box{position:relative;z-index:2;width:100%;max-width:420px;background:var(--s1);border:1px solid var(--bdr);border-radius:22px;padding:2.4rem;box-shadow:0 40px 70px rgba(0,0,0,.65);animation:fadeUp .45s ease}
+.auth-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--red);letter-spacing:.05em;display:block;text-align:center;text-decoration:none;margin-bottom:.3rem}
+.auth-logo b{color:#fff;font-weight:400}
+.auth-title{font-family:'Bebas Neue',sans-serif;font-size:1.65rem;color:#fff;letter-spacing:.03em;text-align:center}
+.auth-sub{font-size:.8rem;color:#3a3a3a;text-align:center;margin-top:.2rem;margin-bottom:1.4rem}
+.auth-hr{height:1px;background:var(--bdr);margin:1.4rem 0}
+.auth-foot{text-align:center;font-size:.8rem;color:#3a3a3a}
+.auth-foot a{color:var(--red);text-decoration:none;font-weight:600}
+.perks{background:rgba(229,9,20,.05);border:1px solid rgba(229,9,20,.12);border-radius:10px;padding:.9rem 1.1rem;margin-bottom:1.3rem;display:flex;flex-direction:column;gap:.4rem}
+.perk{display:flex;align-items:center;gap:.5rem;font-size:.78rem;color:#666}
+.perk::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--red);flex-shrink:0}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap page">
+  <div class="auth-box">
+    <a href="{{ url_for('index') }}" class="auth-logo">CINE<b>AI</b></a>
+    <div class="auth-title">Create Account</div>
+    <div class="auth-sub">Start predicting movie success today</div>
+    <div class="perks">
+      <div class="perk">Unlimited AI predictions</div>
+      <div class="perk">Full prediction history & stats</div>
+      <div class="perk">Confidence scores & probabilities</div>
+    </div>
+    <form method="POST" action="{{ url_for('register') }}">
+      <div style="display:flex;flex-direction:column;gap:1.1rem">
+        <div><label class="flabel" for="username">Username</label>
+          <input class="finput" type="text" id="username" name="username" placeholder="choose_a_username" required autocomplete="username"></div>
+        <div><label class="flabel" for="email">Email</label>
+          <input class="finput" type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email"></div>
+        <div><label class="flabel" for="password">Password</label>
+          <input class="finput" type="password" id="password" name="password" placeholder="Min 6 characters" required minlength="6" autocomplete="new-password"></div>
+        <button type="submit" class="btn" style="width:100%;margin-top:.3rem">
+          Create Account
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </form>
+    <div class="auth-hr"></div>
+    <div class="auth-foot">Already have an account? <a href="{{ url_for('login') }}">Sign in →</a></div>
+  </div>
+</div>
+{% endblock %}

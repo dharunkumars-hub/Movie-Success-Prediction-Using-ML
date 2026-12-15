@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+{% block title %}CineAI — History{% endblock %}
+{% block head %}
+<style>
+.hist-pg{max-width:1020px;margin:0 auto;padding:3rem 1.5rem 5rem}
+.pg-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--bdr)}
+.pg-hd h1{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:#fff;line-height:1}
+.pg-hd p{font-size:.8rem;color:#3a3a3a;margin-top:.3rem}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1rem;margin-bottom:2rem}
+.tbox{background:var(--s1);border:1px solid var(--bdr);border-radius:14px;overflow:hidden}
+.tbox-hd{padding:.9rem 1.2rem;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.tbox-hd h3{font-size:.78rem;font-weight:600;color:#bbb}
+.tbox-ct{font-size:.7rem;color:#2a2a2a}
+.empty-st{padding:3.5rem 2rem;text-align:center}
+.empty-st .ei{font-size:2.5rem;opacity:.2;margin-bottom:.8rem}
+.empty-st h3{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:#181818;margin-bottom:.4rem}
+.empty-st p{font-size:.82rem;color:#252525;margin-bottom:1.3rem}
+</style>
+{% endblock %}
+{% block content %}
+<div class="hist-pg page">
+  <div class="pg-hd fu">
+    <div>
+      <div style="font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--red);margin-bottom:.3rem">My Account</div>
+      <h1>Prediction History</h1>
+      <p>All your film analysis results</p>
+    </div>
+    <a href="{{ url_for('predict_page') }}" class="btn btn-sm">+ New Prediction</a>
+  </div>
+
+  <div class="stats-row fu d1">
+    <div class="scard"><div class="scard-n">{{ stats.total }}</div><div class="scard-l">Total</div></div>
+    <div class="scard" style="border-color:rgba(74,222,128,.18)"><div class="scard-n" style="color:#4ade80">{{ stats.hits }}</div><div class="scard-l">Hits</div></div>
+    <div class="scard" style="border-color:rgba(245,197,24,.18)"><div class="scard-n" style="color:#fde68a">{{ stats.averages }}</div><div class="scard-l">Average</div></div>
+    <div class="scard" style="border-color:rgba(229,9,20,.18)"><div class="scard-n" style="color:#f87171">{{ stats.flops }}</div><div class="scard-l">Flops</div></div>
+  </div>
+
+  <div class="tbox fu d2">
+    <div class="tbox-hd">
+      <h3>All Predictions</h3>
+      {% if predictions %}<span class="tbox-ct">{{ predictions|length }} results</span>{% endif %}
+    </div>
+    {% if predictions %}
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Movie</th><th>Genre</th><th>Budget</th><th>IMDb</th><th>Runtime</th><th>Verdict</th><th>Confidence</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          {% for p in predictions %}
+          <tr>
+            <td style="color:#2a2a2a">{{ loop.index }}</td>
+            <td style="color:#fff;font-weight:600">{{ p['movie_name'] or '—' }}</td>
+            <td>{{ p['genre'] }}</td>
+            <td>${{ "{:,.0f}".format(p['budget']|float) }}</td>
+            <td>{{ p['imdb_rating'] }}</td>
+            <td>{{ p['runtime'] }}min</td>
+            <td><span class="badge badge-{{ p['prediction']|lower }}">{{ p['prediction'] }}</span></td>
+            <td>
+              <div class="mbar">
+                <div class="mbar-t"><div class="mbar-f" style="width:{{ p['confidence'] }}%;background:{% if p['prediction']=='Hit' %}#4ade80{% elif p['prediction']=='Flop' %}var(--red){% else %}var(--gold){% endif %}"></div></div>
+                <span style="font-size:.75rem;color:#3a3a3a">{{ p['confidence'] }}%</span>
+              </div>
+            </td>
+            <td style="font-size:.73rem;color:#2e2e2e">{{ p['created_at'][:10] if p['created_at'] else '—' }}</td>
+            <td><a href="{{ url_for('prediction_detail', pid=p['id']) }}" style="font-size:.73rem;color:var(--red);text-decoration:none;opacity:.6;transition:opacity .2s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.6">View →</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-st">
+      <div class="ei">🎬</div>
+      <h3>No Predictions Yet</h3>
+      <p>Run your first AI film analysis to see results here.</p>
+      <a href="{{ url_for('predict_page') }}" class="btn">Run First Prediction</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

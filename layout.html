@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>{% block title %}CineAI{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e50914;--red2:#b0060f;
+  --gold:#f5c518;
+  --bg:#080808;--s1:#111;--s2:#161616;
+  --bdr:rgba(255,255,255,0.07);
+  --txt:#f0f0f0;--muted:#555;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.25;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E")}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--red);border-radius:2px}
+
+/* ─── NAV ─── */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:500;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;
+  background:linear-gradient(to bottom,rgba(8,8,8,.97),rgba(8,8,8,0));transition:all .3s}
+.navbar.scrolled{background:rgba(8,8,8,.97)!important;border-bottom:1px solid var(--bdr);backdrop-filter:blur(12px)}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;color:var(--red);text-decoration:none;letter-spacing:.04em}
+.nav-logo span{color:#fff}
+.nav-links{display:flex;align-items:center;gap:1.6rem}
+.nav-links a{color:#999;text-decoration:none;font-size:.8rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover,.nav-links a.on{color:#fff}
+.nav-btn{background:var(--red)!important;color:#fff!important;padding:.4rem 1.1rem;border-radius:5px;transition:background .2s!important}
+.nav-btn:hover{background:var(--red2)!important}
+.nav-user{font-size:.75rem;color:#333;padding-left:.4rem}
+
+/* ─── FLASH ─── */
+.flashes{position:fixed;top:72px;right:1.2rem;z-index:600;width:300px;display:flex;flex-direction:column;gap:.4rem}
+.flash{padding:.75rem 1rem;border-radius:8px;font-size:.83rem;border-left:3px solid;animation:slideIn .3s ease}
+.flash-success{background:rgba(34,197,94,.1);border-color:#22c55e;color:#86efac}
+.flash-error  {background:rgba(229,9,20,.1);border-color:var(--red);color:#fca5a5}
+.flash-info   {background:rgba(59,130,246,.1);border-color:#3b82f6;color:#93c5fd}
+
+/* ─── COMMON ─── */
+.page{padding-top:64px;min-height:100vh}
+
+/* form elements */
+.flabel{display:block;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#555;margin-bottom:.45rem}
+.finput{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:.8rem 1rem;color:#fff;font-family:'DM Sans',sans-serif;font-size:.92rem;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+.finput:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(229,9,20,.12)}
+.finput::placeholder{color:#2e2e2e}
+select.finput option{background:#1a1a1a}
+
+/* range */
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:rgba(255,255,255,.1);border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 8px rgba(229,9,20,.5);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.3)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;background:var(--red);color:#fff;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:.82rem 1.8rem;border-radius:7px;border:none;cursor:pointer;text-decoration:none;transition:background .2s,transform .15s,box-shadow .2s;white-space:nowrap}
+.btn:hover{background:var(--red2);transform:translateY(-1px);box-shadow:0 8px 20px rgba(229,9,20,.3)}
+.btn:active{transform:translateY(0)}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.12);color:#aaa}
+.btn-ghost:hover{background:rgba(255,255,255,.05);box-shadow:none;transform:none;color:#fff}
+.btn-sm{padding:.5rem 1.1rem;font-size:.75rem}
+
+/* badges */
+.badge{display:inline-block;padding:.2rem .65rem;border-radius:50px;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid}
+.badge-hit    {background:rgba(74,222,128,.1);color:#4ade80;border-color:rgba(74,222,128,.3)}
+.badge-average{background:rgba(245,197,24,.1);color:#fde68a;border-color:rgba(245,197,24,.3)}
+.badge-flop   {background:rgba(229,9,20,.1);color:#f87171;border-color:rgba(229,9,20,.3)}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:#3a3a3a;font-weight:700;padding:.7rem 1rem;text-align:left;border-bottom:1px solid var(--bdr)}
+.tbl td{padding:.8rem 1rem;font-size:.84rem;color:#888;border-bottom:1px solid rgba(255,255,255,.03)}
+.tbl tr:hover td{background:rgba(255,255,255,.015);color:#ccc}
+
+/* stat card */
+.scard{background:var(--s1);border:1px solid var(--bdr);border-radius:14px;padding:1.4rem 1.6rem;transition:border-color .2s}
+.scard:hover{border-color:rgba(229,9,20,.2)}
+.scard-n{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;line-height:1;color:#fff}
+.scard-l{font-size:.67rem;text-transform:uppercase;letter-spacing:.1em;color:#3a3a3a;margin-top:.2rem}
+
+/* glass card */
+.gcard{background:rgba(17,17,17,.95);border:1px solid var(--bdr);border-radius:18px}
+
+/* animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)}}
+.fu{animation:fadeUp .5s ease both}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}
+
+/* mini bar */
+.mbar{display:inline-flex;align-items:center;gap:5px}
+.mbar-t{width:60px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.mbar-f{height:100%;border-radius:2px}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar" id="nav">
+  <a href="{{ url_for('index') }}" class="nav-logo">CINE<span>AI</span></a>
+  <div class="nav-links">
+    {% if current_user %}
+      {% if not current_user['is_admin'] %}
+        <a href="{{ url_for('dashboard') }}"   class="{% if request.endpoint=='dashboard' %}on{% endif %}">Dashboard</a>
+        <a href="{{ url_for('predict_page') }}" class="{% if request.endpoint=='predict_page' %}on{% endif %}">Predict</a>
+        <a href="{{ url_for('history') }}"      class="{% if request.endpoint=='history' %}on{% endif %}">History</a>
+      {% endif %}
+      <a href="{{ url_for('profile') }}"      class="{% if request.endpoint=='profile' %}on{% endif %}">Profile</a>
+      {% if current_user['is_admin'] %}
+      <a href="{{ url_for('admin') }}"        class="{% if request.endpoint=='admin' %}on{% endif %}">Admin</a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}">Logout</a>
+      <span class="nav-user">{{ current_user['username'] }}</span>
+    {% else %}
+      <a href="{{ url_for('login') }}"    class="{% if request.endpoint=='login' %}on{% endif %}">Login</a>
+      <a href="{{ url_for('register') }}" class="nav-btn">Get Started</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="flashes">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat,msg in messages %}
+      <div class="flash flash-{{cat}}">{{msg}}</div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<main>{% block content %}{% endblock %}</main>
+
+<script>
+if (window.history.replaceState) {
+    window.history.replaceState(null, null, window.location.href);
+}
+window.history.pushState(null, null, window.location.href);
+window.onpopstate = function () {
+    window.history.go(1);
+};
+
+const nb=document.getElementById('nav');
+window.addEventListener('scroll',()=>nb.classList.toggle('scrolled',scrollY>30),{passive:true});
+setTimeout(()=>{
+  document.querySelectorAll('.flash').forEach(el=>{
+    el.style.transition='opacity .5s';el.style.opacity='0';
+    setTimeout(()=>el.remove(),500);
+  });
+},4000);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

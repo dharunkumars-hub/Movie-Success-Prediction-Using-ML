@@ -1,0 +1,130 @@
+{% extends "layout.html" %}
+{% block title %}CineAI — Admin{% endblock %}
+{% block head %}
+<style>
+.adm-pg{max-width:1200px;margin:0 auto;padding:3rem 1.5rem 5rem}
+.adm-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--bdr)}
+.adm-hd h1{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:#fff;line-height:1}
+.adm-badge{background:rgba(229,9,20,.1);border:1px solid rgba(229,9,20,.25);color:#f87171;font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.27rem .75rem;border-radius:50px}
+.stats-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1rem;margin-bottom:2rem}
+.charts-g{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:2rem}
+@media(max-width:700px){.charts-g{grid-template-columns:1fr}}
+.cbox{background:var(--s1);border:1px solid var(--bdr);border-radius:14px;padding:1.5rem}
+.cbox h3{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#333;margin-bottom:1.2rem}
+.tabs{display:flex;gap:.2rem;background:var(--s1);border:1px solid var(--bdr);border-radius:12px 12px 0 0;border-bottom:none;padding:.4rem}
+.tab{padding:.48rem 1.1rem;border-radius:8px;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#3a3a3a;background:none;border:none;cursor:pointer;transition:all .2s}
+.tab.on{background:rgba(229,9,20,.1);color:#f87171}
+.tab:hover:not(.on){background:rgba(255,255,255,.03);color:#666}
+.tc{display:none}.tc.on{display:block}
+.tbox2{background:var(--s1);border:1px solid var(--bdr);border-radius:0 0 14px 14px;overflow:hidden}
+.df-btn{background:transparent;border:none;cursor:pointer;color:#2e2e2e;font-size:.68rem;padding:.18rem .38rem;border-radius:4px;transition:color .2s;font-family:'DM Sans',sans-serif}
+.df-btn:hover{color:#f87171}
+.pg-btn{background:transparent;border:none;cursor:pointer;color:#2e2e2e;font-size:.68rem;padding:.18rem .38rem;border-radius:4px;transition:color .2s;font-family:'DM Sans',sans-serif}
+.pg-btn.promote:hover{color:#4ade80}.pg-btn.demote:hover{color:#f87171}
+</style>
+{% endblock %}
+{% block content %}
+<div class="adm-pg page">
+  <div class="adm-hd fu">
+    <div>
+      <div style="font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--red);margin-bottom:.3rem">Control Panel</div>
+      <h1>Admin Dashboard</h1>
+    </div>
+    <span class="adm-badge">Administrator</span>
+  </div>
+
+  <div class="stats-g fu d1">
+    <div class="scard"><div class="scard-n">{{ total_users }}</div><div class="scard-l">Total Users</div></div>
+    <div class="scard"><div class="scard-n">{{ total_predictions }}</div><div class="scard-l">Predictions</div></div>
+    <div class="scard" style="border-color:rgba(74,222,128,.15)"><div class="scard-n" style="color:#4ade80">{{ hits }}</div><div class="scard-l">Hits</div></div>
+    <div class="scard" style="border-color:rgba(245,197,24,.15)"><div class="scard-n" style="color:#fde68a">{{ averages }}</div><div class="scard-l">Average</div></div>
+    <div class="scard" style="border-color:rgba(229,9,20,.15)"><div class="scard-n" style="color:#f87171">{{ flops }}</div><div class="scard-l">Flops</div></div>
+    <div class="scard"><div class="scard-n">{% if total_predictions>0 %}{{ ((hits/total_predictions)*100)|round(1) }}%{% else %}—{% endif %}</div><div class="scard-l">Hit Rate</div></div>
+  </div>
+
+  <div class="charts-g fu d2">
+    <div class="cbox"><h3>Prediction Distribution</h3><canvas id="dc" height="200"></canvas></div>
+    <div class="cbox"><h3>Top Genres</h3><canvas id="gc" height="200"></canvas></div>
+  </div>
+
+  <div class="fu d3">
+    <div class="tabs">
+      <button class="tab on" onclick="sw('users',this)">Users ({{ total_users }})</button>
+      <button class="tab"    onclick="sw('preds',this)">Predictions ({{ total_predictions }})</button>
+    </div>
+    <div class="tbox2">
+
+      <div id="tc-users" class="tc on" style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td style="color:#2a2a2a">{{ u['id'] }}</td>
+              <td style="color:#ddd;font-weight:600">{{ u['username'] }}</td>
+              <td>{{ u['email'] }}</td>
+              <td>{% if u['is_admin'] %}<span class="badge" style="background:rgba(229,9,20,.1);color:#f87171;border-color:rgba(229,9,20,.25)">Admin</span>{% else %}<span class="badge" style="background:rgba(255,255,255,.04);color:#484848;border-color:rgba(255,255,255,.06)">User</span>{% endif %}</td>
+              <td style="font-size:.73rem;color:#2a2a2a">{{ u['created_at'][:10] if u['created_at'] else '—' }}</td>
+              <td>
+                <div style="display:flex;gap:.3rem;align-items:center">
+                  {% if u['id'] != session.get('user_id',0)|int %}
+                    <form method="POST" action="{{ url_for('toggle_admin', uid=u['id']) }}" style="display:inline">
+                      <button type="submit" class="pg-btn {% if u['is_admin'] %}demote{% else %}promote{% endif %}">{% if u['is_admin'] %}⬇ Demote{% else %}⬆ Promote{% endif %}</button>
+                    </form>
+                    {% if not u['is_admin'] %}
+                    <form method="POST" action="{{ url_for('delete_user', uid=u['id']) }}" style="display:inline" onsubmit="return confirm('Delete {{u['username']}}?')">
+                      <button type="submit" class="df-btn">✕ Delete</button>
+                    </form>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div id="tc-preds" class="tc" style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>User</th><th>Movie</th><th>Genre</th><th>Budget</th><th>IMDb</th><th>Runtime</th><th>Verdict</th><th>Conf.</th><th>Date</th><th></th></tr></thead>
+          <tbody>
+            {% for p in all_predictions %}
+            <tr>
+              <td style="color:#2a2a2a">{{ p['id'] }}</td>
+              <td style="color:#ddd;font-weight:600">{{ p['username'] or '—' }}</td>
+              <td style="color:#999">{{ p['movie_name'] or '—' }}</td>
+              <td>{{ p['genre'] }}</td>
+              <td>${{ "{:,.0f}".format(p['budget']|float) }}</td>
+              <td>{{ p['imdb_rating'] }}</td>
+              <td>{{ p['runtime'] }}m</td>
+              <td><span class="badge badge-{{ p['prediction']|lower }}">{{ p['prediction'] }}</span></td>
+              <td style="color:#333;font-size:.8rem">{{ p['confidence'] }}%</td>
+              <td style="font-size:.71rem;color:#2a2a2a">{{ p['created_at'][:10] if p['created_at'] else '—' }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('delete_prediction', pid=p['id']) }}" style="display:inline" onsubmit="return confirm('Delete?')">
+                  <button type="submit" class="df-btn">✕</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function sw(n,btn){
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tc-'+n).classList.add('on');btn.classList.add('on');
+}
+new Chart(document.getElementById('dc').getContext('2d'),{type:'doughnut',data:{labels:['Hit','Average','Flop'],datasets:[{data:[{{hits}},{{averages}},{{flops}}],backgroundColor:['rgba(74,222,128,.65)','rgba(245,197,24,.65)','rgba(229,9,20,.65)'],borderColor:['#4ade80','#f5c518','#e50914'],borderWidth:1,borderRadius:3}]},options:{cutout:'62%',plugins:{legend:{labels:{color:'#484848',font:{size:11},padding:14}}}}});
+const gd={{genre_counts|tojson}};
+new Chart(document.getElementById('gc').getContext('2d'),{type:'bar',data:{labels:Object.keys(gd),datasets:[{data:Object.values(gd),backgroundColor:'rgba(229,9,20,.45)',borderColor:'rgba(229,9,20,.8)',borderWidth:1,borderRadius:3}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#3a3a3a',font:{size:10}}},y:{grid:{display:false},ticks:{color:'#484848',font:{size:10}}}}}});
+</script>
+{% endblock %}

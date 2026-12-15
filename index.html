@@ -1,0 +1,170 @@
+{% extends "layout.html" %}
+{% block title %}CineAI — AI Movie Success Predictor{% endblock %}
+{% block head %}
+<style>
+/* HERO */
+.hero{min-height:100vh;position:relative;display:flex;align-items:center;overflow:hidden}
+.hero-bg{position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 55% at 55% 38%,rgba(229,9,20,.11),transparent 60%),
+             radial-gradient(ellipse 40% 40% at 8% 80%,rgba(229,9,20,.06),transparent 50%),
+             #080808}
+.hero-bg::after{content:'';position:absolute;inset:0;
+  background-image:repeating-linear-gradient(90deg,transparent,transparent 119px,rgba(255,255,255,.01) 119px,rgba(255,255,255,.01) 120px)}
+
+/* floating card grid right side */
+.hero-cards{position:absolute;right:3%;top:50%;
+  transform:translateY(-50%) perspective(700px) rotateY(-14deg);
+  display:grid;grid-template-columns:repeat(3,130px);grid-template-rows:repeat(3,185px);
+  gap:8px;opacity:.16;pointer-events:none}
+.hc{border-radius:8px;background:linear-gradient(135deg,#1a1a1a,#0d0d0d);
+    border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden}
+.hc::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(229,9,20,.2),transparent 55%)}
+@media(max-width:900px){.hero-cards{display:none}}
+
+.hero-inner{position:relative;z-index:2;padding:0 2.5rem;padding-top:4rem;max-width:680px}
+
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(229,9,20,.09);border:1px solid rgba(229,9,20,.22);
+  color:#f87171;font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  padding:.3rem .9rem;border-radius:50px;margin-bottom:1.4rem}
+.eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 2s infinite}
+
+.hero-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.8rem,9vw,7rem);
+  line-height:.91;letter-spacing:.02em;color:#fff;margin-bottom:1.3rem}
+.hero-h .r{color:var(--red)}
+.hero-p{font-size:.98rem;line-height:1.75;color:#666;max-width:480px;margin-bottom:2.2rem}
+.hero-p strong{color:#bbb}
+
+/* CTA BUTTONS */
+.hero-ctas{display:flex;gap:.85rem;flex-wrap:wrap;margin-bottom:3.5rem}
+
+/* stats row */
+.hero-stats{display:flex;gap:2.5rem;padding-top:2rem;border-top:1px solid var(--bdr)}
+.hs-n{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:#fff;line-height:1}
+.hs-l{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:#3a3a3a;margin-top:.15rem}
+
+/* SECTIONS */
+.sec{padding:6rem 2.5rem;max-width:1100px;margin:0 auto}
+.sec-eye{font-size:.66rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:.5rem}
+.sec-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,5vw,3.2rem);color:#fff;line-height:1;letter-spacing:.02em}
+
+/* steps */
+.steps-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.1rem;margin-top:2.5rem}
+.step{background:var(--s1);border:1px solid var(--bdr);border-radius:16px;padding:1.7rem;
+      position:relative;overflow:hidden;transition:border-color .3s,transform .3s}
+.step:hover{border-color:rgba(229,9,20,.28);transform:translateY(-4px)}
+.step::before{content:attr(data-n);position:absolute;top:-10px;right:12px;
+  font-family:'Bebas Neue',sans-serif;font-size:5rem;color:rgba(255,255,255,.022);line-height:1;pointer-events:none}
+.step-ico{width:40px;height:40px;border-radius:9px;background:rgba(229,9,20,.09);
+  border:1px solid rgba(229,9,20,.2);display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;margin-bottom:1rem}
+.step-t{font-weight:700;font-size:.93rem;color:#fff;margin-bottom:.35rem}
+.step-d{font-size:.82rem;color:#484848;line-height:1.6}
+
+/* outcomes */
+.outcomes-sec{background:var(--s1);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);padding:5rem 2.5rem}
+.outcomes-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1.7fr;gap:4rem;align-items:center}
+@media(max-width:720px){.outcomes-in{grid-template-columns:1fr}}
+.oc-list{display:flex;flex-direction:column;gap:.85rem}
+.oc{border-radius:12px;padding:1.1rem 1.3rem;display:flex;align-items:center;gap:1rem;
+    border:1px solid transparent;transition:transform .2s}
+.oc:hover{transform:translateX(5px)}
+.oc.hit {background:rgba(74,222,128,.06);border-color:rgba(74,222,128,.18)}
+.oc.avg {background:rgba(245,197,24,.06);border-color:rgba(245,197,24,.18)}
+.oc.flop{background:rgba(229,9,20,.06);border-color:rgba(229,9,20,.18)}
+.oc-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.oc.hit  .oc-dot{background:#4ade80;box-shadow:0 0 8px #4ade80}
+.oc.avg  .oc-dot{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.oc.flop .oc-dot{background:var(--red);box-shadow:0 0 8px var(--red)}
+.oc-name{font-weight:700;font-size:.93rem}
+.oc.hit  .oc-name{color:#4ade80}
+.oc.avg  .oc-name{color:#fde68a}
+.oc.flop .oc-name{color:#f87171}
+.oc-desc{font-size:.78rem;color:#484848;margin-top:.1rem}
+
+footer{border-top:1px solid var(--bdr);padding:1.5rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  color:#2e2e2e;font-size:.76rem;flex-wrap:wrap;gap:.5rem}
+footer code{color:var(--red);font-size:.74rem}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero page">
+  <div class="hero-bg"></div>
+  <div class="hero-cards" aria-hidden="true">
+    {% for i in range(9) %}<div class="hc"></div>{% endfor %}
+  </div>
+
+  <div class="hero-inner">
+    <div class="eyebrow fu"><span class="eyebrow-dot"></span>AI-Powered Prediction Engine</div>
+
+    <h1 class="hero-h fu d1">
+      Will Your<br>Film Be A<br><span class="r">Blockbuster?</span>
+    </h1>
+
+    <p class="hero-p fu d2">
+      CineAI uses a trained <strong>Random Forest model</strong> to predict whether your movie will be a
+      <strong style="color:#4ade80">Hit</strong>,
+      <strong style="color:#fde68a">Average</strong>, or
+      <strong style="color:#f87171">Flop</strong> — before a single frame is shot.
+    </p>
+
+    <!-- ── BUTTONS: logged-out shows Login + Create Account ── -->
+    <div class="hero-ctas fu d3">
+      {% if current_user %}
+        <a href="{{ url_for('predict_page') }}" class="btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Run Prediction
+        </a>
+        <a href="{{ url_for('history') }}" class="btn btn-ghost">My History</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-ghost">Create Account</a>
+      {% endif %}
+    </div>
+
+    <div class="hero-stats fu d4">
+      <div><div class="hs-n">3</div><div class="hs-l">Outcomes</div></div>
+      <div><div class="hs-n">4</div><div class="hs-l">Inputs</div></div>
+      <div><div class="hs-n">RF</div><div class="hs-l">ML Model</div></div>
+      <div><div class="hs-n">&lt;1s</div><div class="hs-l">Prediction</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="sec">
+  <div class="sec-eye">How It Works</div>
+  <h2 class="sec-h">Four Inputs. One Verdict.</h2>
+  <div class="steps-g">
+    <div class="step" data-n="01"><div class="step-ico">🎭</div><div class="step-t">Select Genre</div><div class="step-d">Choose from 14 genres. Genre shapes audience expectations and box office potential.</div></div>
+    <div class="step" data-n="02"><div class="step-ico">💰</div><div class="step-t">Set Budget</div><div class="step-d">Enter production budget in USD. Weighed against historical performance patterns.</div></div>
+    <div class="step" data-n="03"><div class="step-ico">⭐</div><div class="step-t">IMDb Rating</div><div class="step-d">Anticipated or existing IMDb score (1–10). Correlates strongly with commercial success.</div></div>
+    <div class="step" data-n="04"><div class="step-ico">⏱</div><div class="step-t">Runtime</div><div class="step-d">Film running time. Screening frequency and retention both affect total revenue.</div></div>
+  </div>
+</section>
+
+<!-- OUTCOMES -->
+<section class="outcomes-sec">
+  <div class="outcomes-in">
+    <div>
+      <div class="sec-eye">Prediction Outcomes</div>
+      <h2 class="sec-h" style="font-size:2.2rem">Three Possible<br>Verdicts</h2>
+      <p style="margin-top:1rem;color:#484848;font-size:.86rem;line-height:1.75">
+        Our Random Forest model classifies every film into one of three commercial performance tiers based on learned patterns from historical movie data.
+      </p>
+    </div>
+    <div class="oc-list">
+      <div class="oc hit"><div class="oc-dot"></div><div><div class="oc-name">HIT</div><div class="oc-desc">Strong commercial performance. Exceeds budget expectations with wide audience appeal.</div></div></div>
+      <div class="oc avg"><div class="oc-dot"></div><div><div class="oc-name">AVERAGE</div><div class="oc-desc">Moderate performance. Recovers costs with limited blockbuster potential.</div></div></div>
+      <div class="oc flop"><div class="oc-dot"></div><div><div class="oc-name">FLOP</div><div class="oc-desc">Underperforms relative to investment. High risk indicators detected by the model.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 CineAI — Powered by <code>23COS18</code></span>
+  <span>Random Forest · Machine Learning · Film Intelligence</span>
+</footer>
+{% endblock %}

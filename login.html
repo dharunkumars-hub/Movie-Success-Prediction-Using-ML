@@ -1,0 +1,108 @@
+{% extends "layout.html" %}
+{% block title %}CineAI — Login{% endblock %}
+{% block head %}
+<style>
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem;position:relative;overflow:hidden}
+.auth-wrap::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 55% 45% at 50% 45%,rgba(229,9,20,.08),transparent 65%),#080808}
+.auth-wrap::after{content:'';position:absolute;inset:0;
+  background-image:repeating-linear-gradient(45deg,transparent,transparent 39px,rgba(255,255,255,.008) 39px,rgba(255,255,255,.008) 40px)}
+
+.auth-box{position:relative;z-index:2;width:100%;max-width:420px;
+  background:var(--s1);border:1px solid var(--bdr);border-radius:22px;
+  padding:2.4rem;box-shadow:0 40px 70px rgba(0,0,0,.65);animation:fadeUp .45s ease}
+
+.auth-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--red);letter-spacing:.05em;
+  display:block;text-align:center;text-decoration:none;margin-bottom:.3rem}
+.auth-logo b{color:#fff;font-weight:400}
+.auth-title{font-family:'Bebas Neue',sans-serif;font-size:1.65rem;color:#fff;letter-spacing:.03em;text-align:center}
+.auth-sub{font-size:.8rem;color:#3a3a3a;text-align:center;margin-top:.2rem;margin-bottom:1.5rem}
+
+/* ROLE TABS */
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;
+  background:rgba(255,255,255,.025);border:1px solid var(--bdr);border-radius:12px;
+  padding:.3rem;margin-bottom:1.5rem}
+.rtab{display:flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.65rem .5rem;border-radius:8px;border:none;background:transparent;
+  color:#484848;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.rtab:hover{color:#888;background:rgba(255,255,255,.04)}
+.rtab.on{background:var(--red);color:#fff;box-shadow:0 4px 14px rgba(229,9,20,.35)}
+
+/* role indicator */
+.role-indicator{display:flex;align-items:center;gap:.5rem;padding:.55rem .9rem;
+  border-radius:8px;margin-bottom:1.2rem;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.ri-user {background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:#93c5fd}
+.ri-admin{background:rgba(229,9,20,.08);border:1px solid rgba(229,9,20,.2);color:#f87171}
+
+.auth-fields{display:flex;flex-direction:column;gap:1.1rem}
+.auth-hr{height:1px;background:var(--bdr);margin:1.4rem 0}
+.auth-foot{text-align:center;font-size:.8rem;color:#3a3a3a}
+.auth-foot a{color:var(--red);text-decoration:none;font-weight:600}
+.auth-foot a:hover{color:#f87171}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap page">
+  <div class="auth-box">
+
+    <a href="{{ url_for('index') }}" class="auth-logo">CINE<b>AI</b></a>
+    <div class="auth-title">Welcome Back</div>
+    <div class="auth-sub">Select your role and sign in</div>
+
+    <!-- ROLE TABS -->
+    <div class="role-tabs">
+      <button class="rtab on" id="tabUser"  onclick="setRole('user')">👤 &nbsp;User</button>
+      <button class="rtab"    id="tabAdmin" onclick="setRole('admin')">🛡 &nbsp;Admin</button>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <input type="hidden" name="role" id="roleVal" value="user">
+
+      <div id="roleIndicator" class="role-indicator ri-user">
+        <span id="riIcon">👤</span>
+        <span id="riText">Signing in as User</span>
+      </div>
+
+      <div class="auth-fields">
+        <div>
+          <label class="flabel" for="username">Username</label>
+          <input class="finput" type="text" id="username" name="username"
+                 placeholder="your_username" required autocomplete="username">
+        </div>
+        <div>
+          <label class="flabel" for="password">Password</label>
+          <input class="finput" type="password" id="password" name="password"
+                 placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn" style="width:100%;margin-top:.3rem" id="signBtn">
+          Sign In as User
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </form>
+
+    <div class="auth-hr"></div>
+    <div class="auth-foot">New to CineAI? <a href="{{ url_for('register') }}">Create an account →</a></div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function setRole(r){
+  const isAdmin = r==='admin';
+  document.getElementById('tabUser').classList.toggle('on',!isAdmin);
+  document.getElementById('tabAdmin').classList.toggle('on',isAdmin);
+  document.getElementById('roleVal').value = r;
+  const ind = document.getElementById('roleIndicator');
+  ind.className = 'role-indicator '+(isAdmin?'ri-admin':'ri-user');
+  document.getElementById('riIcon').textContent = isAdmin?'🛡':'👤';
+  document.getElementById('riText').textContent = isAdmin?'Signing in as Admin':'Signing in as User';
+  document.getElementById('signBtn').childNodes[0].textContent = isAdmin?'Sign In as Admin ':'Sign In as User ';
+  document.getElementById('username').placeholder = isAdmin?'admin_username':'your_username';
+}
+</script>
+{% endblock %}

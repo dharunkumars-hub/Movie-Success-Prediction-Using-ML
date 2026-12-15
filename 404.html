@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block title %}CineAI — 404{% endblock %}
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem;position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 40% at 50% 50%,rgba(229,9,20,.07),transparent 65%)"></div>
+  <div style="position:relative;z-index:1" class="fu">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(7rem,18vw,13rem);line-height:1;color:rgba(229,9,20,.12);letter-spacing:.05em;margin-bottom:-.5rem">404</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:#fff;margin-bottom:.6rem">Scene Not Found</div>
+    <div style="font-size:.88rem;color:#3a3a3a;max-width:320px;margin:0 auto 2rem;line-height:1.7">This page was cut from the final edit. It doesn't exist or has been moved.</div>
+    <div style="display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+      <a href="{{ url_for('index') }}" class="btn">Back to Home</a>
+      <a href="{{ url_for('predict_page') }}" class="btn btn-ghost">Go to Predict</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
